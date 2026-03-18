@@ -18,12 +18,10 @@ public static class Blocos
     {
         {1,0},
         {1,0},
-        {1,0},
         {1,1}
     };
     public static int[,] lR =
     {
-        {0,1},
         {0,1},
         {0,1},
         {1,1}
