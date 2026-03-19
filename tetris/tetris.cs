@@ -1,27 +1,20 @@
 using System;
 using System.Linq.Expressions;
-
+using System.Diagnostics;
 class Program
 {
     
     static void Main(string[] args)
     {
-        Logica logica = new Logica();
-        int[][,] allPieces = { Blocos.square, Blocos.line, Blocos.T, Blocos.lL, Blocos.lR, Blocos.fuckassR, Blocos.fuckassL };
-        Random rng = new Random();
-        int index = rng.Next(allPieces.Length);
-        int[,] piece = allPieces[index];
+        Stopwatch timer = Stopwatch.StartNew();
 
-        for (int row = 0; row < piece.GetLength(0); row++)
-        {
-            for (int col = 0; col < piece.GetLength(1); col++)
-            {
-                Console.Write(piece[row, col] == 1 ? "X" : "‎");
-            }
-            Console.WriteLine();
-        }
+        Logica logica = new Logica();
         logica.Spawnpreview();
         logica.Spawnboard(logica.nextPiece);
+
+        Console.Clear();
+
+        Console.CursorVisible = false;
         Thread inputThread = new Thread(() =>
         {
             while (true)
@@ -40,6 +33,9 @@ class Program
         {
             Thread.Sleep(500);
             logica.MovePieceDown();
+            logica.Render();
+            double seconds = timer.Elapsed.TotalSeconds;
+            logica.ClearLines(seconds);
         }
         
 

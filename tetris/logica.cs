@@ -3,8 +3,8 @@ public class Logica
 {   
     int currentRow = 0;
     int currentCol = 0;
-    public int[,] currentPiece;
-    public int[,] nextPiece;
+    public int[,]? currentPiece;
+    public int[,]? nextPiece;
     Matriz matriz = new Matriz();
 
     public void Spawnpreview()
@@ -83,5 +83,58 @@ public class Logica
         }
 
         return rotated;
+    }
+    public void Render()
+    {
+        // step 1 - copy the real grid
+        int[,] frame = (int[,])matriz.grid.Clone();
+
+        // step 2 - draw the falling piece onto the copy
+        for (int row = 0; row < currentPiece.GetLength(0); row++)
+        {
+            for (int col = 0; col < currentPiece.GetLength(1); col++)
+            {
+                if (currentPiece[row, col] == 0) continue;
+                frame[currentRow + row, currentCol + col] = 1;
+            }
+        }
+
+        Console.SetCursorPosition(0, 0); 
+        for (int row = 0; row < matriz.height; row++)
+        {
+            for (int col = 0; col < matriz.width; col++)
+            {
+                Console.Write(frame[row, col] == 1 ? "X" : ".");
+            }
+            Console.WriteLine();
+        }
+        
+    }
+    public void ClearLines(double seconds)
+    {
+        int count = 0;
+        for (int row = matriz.height - 1; row >= 0; row--)
+        {
+            bool full = true;
+            for (int col = 0; col < matriz.width; col++)
+            {
+                if (matriz.grid[row, col] == 0) { full = false; break; }
+            }
+
+            if (full)
+            {
+                for (int r = row; r > 0; r--)
+                    for (int col = 0; col < matriz.width; col++)
+                        matriz.grid[r, col] = matriz.grid[r - 1, col];
+                for (int col = 0; col < matriz.width; col++)
+                    matriz.grid[0, col] = 0;
+                row++;
+                count++;
+            }
+            if(count > 0)
+            {
+                
+            }
+        }
     }
 }
