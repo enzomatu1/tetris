@@ -1,12 +1,17 @@
+using System.IO.Pipelines;
+
 public class Logica
 
 {   
+    public int[,]? heldPiece = null;
+    bool canHold = true;
+    public double seconds = 0;
     int currentRow = 0;
     int currentCol = 0;
     public int[,]? currentPiece;
     public int[,]? nextPiece;
     Matriz matriz = new Matriz();
-
+    public double score = 0;
     public void Spawnpreview()
     {
         int[][,] allPieces = { Blocos.square, Blocos.line, Blocos.T, Blocos.lL, Blocos.lR, Blocos.fuckassR, Blocos.fuckassL };
@@ -34,6 +39,29 @@ public class Logica
     public void MovePiece(int direction)
     {
         if (Collision(currentRow, currentCol + direction, currentPiece)) currentCol += direction;
+    }
+    public void ChangePiece()
+    {
+        if (!canHold) return;
+        if (heldPiece == null)
+        {
+            heldPiece = currentPiece;
+            Spawnboard(nextPiece);
+        }
+        else
+        {
+            int[,] temp = heldPiece;
+            heldPiece = currentPiece;
+            currentPiece = temp;
+            currentRow = 0;
+            currentCol = matriz.width / 2;
+        }
+        for (int r = 0; r < heldPiece.GetLength(0); r++)
+            for (int c = 0; c < heldPiece.GetLength(1); c++)
+                matriz.gridC[r, c] = heldPiece[r, c];
+
+        canHold = false;
+
     }
     public bool Collision(int nrow, int ncol, int[,] peca)
     {
@@ -63,6 +91,8 @@ public class Logica
                 matriz.grid[currentRow + row, currentCol + col] = 1;
             }
         }
+        canHold = true;
+        ClearLines(seconds);
         Spawnboard(nextPiece);
     }
 
@@ -102,15 +132,23 @@ public class Logica
         Console.SetCursorPosition(0, 0); 
         for (int row = 0; row < matriz.height; row++)
         {
-            for (int col = 0; col < matriz.width; col++)
+            for (int col = 0; col < matriz.width; col++) Console.Write(frame[row, col] == 1 ? "■" : "□");
+            if (row < 4)
             {
-                Console.Write(frame[row, col] == 1 ? "X" : ".");
+                Console.Write("   ");
+                for (int col = 0; col < 4; col++) Console.Write(matriz.gridP[row, col] == 1 ? "■" : "□");
+            }
+            if (row >= 6 && row < 10)
+            {
+                Console.Write("   ");
+                for (int col = 0; col < 4; col++) Console.Write(matriz.gridC[row - 6, col] == 1 ? "■" : "□");
             }
             Console.WriteLine();
+            
         }
-        
+        Console.WriteLine($"Score: {(int)score}");
     }
-    public void ClearLines(double seconds)
+    public double ClearLines(double seconds)
     {
         int count = 0;
         for (int row = matriz.height - 1; row >= 0; row--)
@@ -131,10 +169,9 @@ public class Logica
                 row++;
                 count++;
             }
-            if(count > 0)
-            {
-                
-            }
         }
+        
+        if (count > 0) return score += seconds * count;
+        else return 0;
     }
 }

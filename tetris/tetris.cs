@@ -6,6 +6,7 @@ class Program
     
     static void Main(string[] args)
     {
+        Console.OutputEncoding = System.Text.Encoding.UTF8;
         Stopwatch timer = Stopwatch.StartNew();
 
         Logica logica = new Logica();
@@ -24,6 +25,7 @@ class Program
                 if (key == ConsoleKey.RightArrow) logica.MovePiece(1);
                 if (key == ConsoleKey.DownArrow)  logica.MovePieceDown();
                 if (key == ConsoleKey.UpArrow)    logica.currentPiece = Logica.Rotate(logica.currentPiece);
+                if (key == ConsoleKey.C)          logica.ChangePiece();
             }
         });
         inputThread.IsBackground = true;
@@ -33,9 +35,8 @@ class Program
         {
             Thread.Sleep(500);
             logica.MovePieceDown();
-            logica.Render();
             double seconds = timer.Elapsed.TotalSeconds;
-            logica.ClearLines(seconds);
+            logica.Render();     
         }
         
 
